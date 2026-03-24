@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Carnet de Mots</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ══════════════════ PHONE WRAPPER ══════════════════ -->
+  <div class="phone">
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <span class="status-time" id="statusTime"></span>
+      <div class="status-icons"><span>●●●</span><span>WiFi</span><span>🔋</span></div>
+    </div>
+
+    <!-- ── MAIN SCREEN ── -->
+    <div class="screen" id="screen">
+
+      <!-- HOME / FAVORIS -->
+      <div id="tabHome">
+        <div class="page-header">
+          <div>
+            <div class="page-title" id="pageTitle">Mes Mots</div>
+            <div class="page-subtitle" id="pageSubtitle">Votre carnet personnel</div>
+          </div>
+          <span class="header-count" id="headerCount">0 mots</span>
+        </div>
+
+        <!-- Fav banner (favoris tab only) -->
+        <div class="fav-banner" id="favBanner" style="display:none">
+          <span class="fav-banner-icon">★</span>
+          <div class="fav-banner-text"><strong id="favBannerCount">0</strong> mots en favoris</div>
+        </div>
+
+        <!-- Search -->
+        <div class="search-row">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input class="search-box" id="searchBox" placeholder="Rechercher..." autocomplete="off" />
+        </div>
+
+        <!-- Filter chips -->
+        <div class="filter-scroll" id="filterScroll"></div>
+
+        <!-- Cards -->
+        <div class="cards" id="cardsList"></div>
+      </div>
+
+      <!-- OCR / SCANNER -->
+      <div id="tabOcr" style="display:none">
+        <div class="ocr-screen">
+          <div class="page-header" style="padding-bottom:8px">
+            <div>
+              <div class="page-title">Scanner</div>
+              <div class="page-subtitle">Extraire des mots d'une image</div>
+            </div>
+          </div>
+
+          <!-- pick -->
+          <div id="ocrPick">
+            <div class="ocr-zone" id="ocrZone">
+              <input type="file" accept="image/*" capture="environment" id="ocrFileInput" />
+              <div class="ocr-zone-icon">📷</div>
+              <p class="ocr-zone-label">Prendre une photo<br>ou choisir une image</p>
+              <p class="ocr-zone-hint">L'image sera aussi attachée aux mots importés</p>
+            </div>
+          </div>
+
+          <!-- ready -->
+          <div id="ocrReady" style="display:none">
+            <img class="ocr-preview-img" id="ocrPreviewImg" src="" alt="Aperçu" />
+            <div style="display:flex;gap:10px;margin-bottom:16px">
+              <button class="btn-secondary" style="flex:1" id="ocrBtnRechoisir">← Rechoisir</button>
+              <button class="btn-primary" style="flex:2" id="ocrBtnAnalyser">🔍 Analyser</button>
+            </div>
+          </div>
+
+          <!-- loading -->
+          <div id="ocrLoading" style="display:none">
+            <div class="ocr-loading">
+              <div class="spin"></div>
+              <p class="pulse">Lecture du texte par l'IA…</p>
+            </div>
+          </div>
+
+          <!-- error -->
+          <div id="ocrError" style="display:none">
+            <div class="ocr-error">
+              <div class="ocr-error-icon">⚠️</div>
+              <p>Erreur d'analyse. Vérifiez votre connexion.</p>
+              <button class="btn-secondary" id="ocrBtnRetry" style="margin-top:12px">Réessayer</button>
+            </div>
+          </div>
+
+          <!-- result -->
+          <div id="ocrResult" style="display:none">
+            <img class="ocr-preview-img" id="ocrResultImg" src="" alt="" style="max-height:140px" />
+            <div class="ocr-attach-notice">📎 Cette image sera attachée aux mots importés</div>
+            <div class="ocr-section-label">Texte détecté</div>
+            <div class="ocr-raw" id="ocrRawText"></div>
+            <div class="section-divider"></div>
+            <div class="ocr-section-label">Sélectionnez les mots à importer</div>
+            <div class="ocr-chips" id="ocrChips"></div>
+            <div class="ocr-sel-count" id="ocrSelCount">Appuyez sur les mots pour les sélectionner</div>
+            <div style="display:flex;gap:10px">
+              <button class="btn-secondary" id="ocrBtnRecommencer">Recommencer</button>
+              <button class="btn-primary" id="ocrBtnImporter" disabled>Importer (0)</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div><!-- /screen -->
+
+    <!-- ── BOTTOM NAV ── -->
+    <nav class="bottom-nav">
+      <button class="nav-btn on" id="navHome" data-tab="home">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">Accueil</span>
+      </button>
+      <button class="nav-btn" id="navFavoris" data-tab="favoris">
+        <span class="nav-icon" style="position:relative">
+          ★
+          <span class="badge" id="favBadge" style="display:none">0</span>
+        </span>
+        <span class="nav-label">Favoris</span>
+      </button>
+      <button class="nav-fab" id="navFab">＋</button>
+      <button class="nav-btn" id="navOcr" data-tab="ocr">
+        <span class="nav-icon">📷</span>
+        <span class="nav-label">Scanner</span>
+      </button>
+      <button class="nav-btn" id="navSettings">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label">Réglages</span>
+      </button>
+    </nav>
+
+  </div><!-- /phone -->
+
+  <!-- ══════════════════ SHEET OVERLAY ══════════════════ -->
+  <div class="sheet-overlay" id="sheetOverlay" style="display:none">
+    <div class="sheet" id="sheet">
+      <div class="sheet-handle"></div>
+
+      <!-- ADD / EDIT SHEET -->
+      <div id="sheetForm" style="display:none">
+        <div class="sheet-head">
+          <span class="sheet-title" id="sheetFormTitle">Nouveau mot</span>
+          <button class="sheet-close" id="sheetFormClose">✕</button>
+        </div>
+        <div class="sheet-body">
+          <!-- Image picker -->
+          <div class="field">
+            <label class="field-label">Photo (optionnel)</label>
+            <div class="img-picker" id="imgPickerWrap">
+              <input type="file" accept="image/*" capture="environment" id="formImgInput" />
+              <div class="img-picker-empty" id="imgPickerEmpty">
+                <div class="img-picker-empty-icon">📷</div>
+                <div class="img-picker-empty-label">Ajouter une photo</div>
+              </div>
+              <div id="imgPickerPreviewWrap" style="display:none">
+                <img class="img-picker-preview" id="imgPickerPreview" src="" alt="Aperçu" />
+                <div class="img-picker-overlay">
+                  <span class="img-picker-change">📷 Changer</span>
+                  <button class="img-picker-remove" id="imgPickerRemove">✕ Supprimer</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Mot -->
+          <div class="field">
+            <label class="field-label">Mot</label>
+            <input class="field-input" id="formMot" placeholder="ex. Sérendipité" autocomplete="off" />
+          </div>
+          <!-- Définition -->
+          <div class="field">
+            <label class="field-label">Définition</label>
+            <textarea class="field-textarea" id="formDef" placeholder="Définition ou contexte..." rows="3"></textarea>
+          </div>
+          <!-- Catégorie -->
+          <div class="field">
+            <label class="field-label">Catégorie</label>
+            <div class="cat-grid" id="catGrid"></div>
+          </div>
+        </div>
+        <div class="sheet-footer">
+          <button class="btn-secondary" id="sheetFormCancel">Annuler</button>
+          <button class="btn-primary" id="sheetFormSave" disabled>Ajouter</button>
+        </div>
+      </div>
+
+      <!-- DETAIL SHEET -->
+      <div id="sheetDetail" style="display:none">
+        <div class="sheet-head">
+          <span class="sheet-title">Détail</span>
+          <button class="sheet-close" id="sheetDetailClose">✕</button>
+        </div>
+        <div class="sheet-body">
+          <img class="detail-img" id="detailImg" src="" alt="" style="display:none" />
+          <div class="detail-word" id="detailWord"></div>
+          <div class="detail-tag" id="detailTag"></div>
+          <div class="detail-def" id="detailDef"></div>
+          <div class="detail-date" id="detailDate"></div>
+          <div class="detail-actions">
+            <button class="detail-fav-btn" id="detailFavBtn">★ Ajouter aux favoris</button>
+            <button class="btn-secondary" id="detailEditBtn">✎ Modifier</button>
+          </div>
+        </div>
+        <div class="sheet-footer">
+          <button class="btn-danger" id="detailDeleteBtn">🗑 Supprimer</button>
+          <button class="btn-primary" id="detailCloseBtn">Fermer</button>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /sheet-overlay -->
+
+  <script src="app.js"></script>
+</body>
+</html>
